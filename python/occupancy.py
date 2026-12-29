@@ -477,8 +477,8 @@ def cmd_live(args):
     next_eval = last_ts = last_wall = None
     color = sys.stdout.isatty() and not args.no_color
     print(f"Live on {name}: {win_s:.0f}-s window, decision every {step_s} s. Ctrl+C to stop.")
-    print(f"Power: LOW->ECO ({SHARE_FOR['ECO']:.0%})  MEDIUM->STANDARD ({SHARE_FOR['STANDARD']:.0%})  "
-          f"HIGH->FULL (100%), load {args.load_watts:.0f} W\n")
+    print("Power: " + "  ".join(f"{c.upper()}->{LEVEL_FOR[c]} ({SHARE_FOR[LEVEL_FOR[c]]:.0%})"
+                                  for c in config.CLASSES) + f", load {args.load_watts:.0f} W\n")
 
     calib = [] if args.calibrate else None
     if calib is not None:
@@ -550,8 +550,8 @@ def cmd_live(args):
             if con is not None:
                 storage.insert(con, {
                     "ts": wall, "raw_label": config.CLASSES[int(p.argmax())], "label": label,
-                    "confidence": conf, "p_low": float(sm[0]), "p_medium": float(sm[1]),
-                    "p_high": float(sm[2]), "power_level": level, "power_share": SHARE_FOR[level],
+                    "confidence": conf, "p_low": float(sm[0]), "p_medium": float(sm[1]) if len(sm) == 3 else 0.0,
+                    "p_high": float(sm[-1]), "power_level": level, "power_share": SHARE_FOR[level],
                     "reason": why or "steady", "motion": float(x[0][FEATURE_NAMES.index("sc_std_mean")]),
                     "rssi": float(rssi.mean()), "pkt_rate": rate, "source": f"occupancy.py:{name}"})
     except KeyboardInterrupt:

@@ -1,0 +1,15 @@
+{
+  "session": "lmh1",
+  "label": "medium",
+  "people": 3,
+  "room": "room1",
+  "condition": "default",
+  "activity": "mixed",
+  "notes": "occupancy.py record",
+  "start": "2026-11-29T12:08:02",
+  "duration_s": 15.0,
+  "packets": 792,
+  "rate_hz": 52.8,
+  "synthetic": false,
+  "source": "/dev/cu.usbserial-0001"
+}

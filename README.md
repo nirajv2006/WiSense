@@ -70,7 +70,7 @@ Install [PlatformIO](https://platformio.org/) as a VS Code extension or CLI.
 #define UDP_PORT      8888
 ```
 
-**`Transmitter/include/secrets.h`** — same content.
+**`Transmitter/src/secrets.h`** — same content.
 
 > These files are gitignored and must never be committed.
 
@@ -229,3 +229,35 @@ These are tunable in `Receiver/include/classifier.h`. Open the dashboard, walk a
 - [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306) — OLED driver
 - [Chart.js](https://www.chartjs.org/) — live amplitude chart
 - Web Serial API — browser ↔ ESP32 serial bridge
+
+---
+
+## Machine-learning occupancy classifier (`python/`)
+
+Beyond the on-device variance threshold, the `python/` folder holds a trained
+classifier that reads the CSI stream over USB and classifies occupancy as
+low / medium / high. Water bottles stand in for people.
+
+```bash
+cd python
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python occupancy.py record --port <port> --session day1   # record labelled 15 s clips
+python occupancy.py train                                 # random forest, 5-fold on whole clips
+python occupancy.py live --port <port> --calibrate 20     # live LOW / MEDIUM / HIGH
+streamlit run dashboard.py                                # history dashboard
+```
+
+Training uses 2 s windows every 0.5 s, signal features plus empty-room
+baseline features, and a 300-tree random forest. Recordings and models are not
+in the main code path. Trained models, configs and sample recordings are in
+`ml_results/`; use each model with its matching config.
+
+| Task | Whole-clip vote on unseen clips |
+|---|---|
+| 3 classes, one sitting | about 63-67% |
+| 2 classes (low vs high) | 90% (20 clips) |
+| 3 classes (0 / 3 / 6 bottles), rebuilt layout | 50% |
+
+A model only works in the board layout and session it was recorded in.
+Accuracy dropped to 44-52% when two sittings were pooled.
